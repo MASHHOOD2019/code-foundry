@@ -430,3 +430,42 @@ Top 3 missing pages (404):
 
 Bot traffic: 3 requests (33.3%)
 ```
+
+## Day 25 - Trie with Autocomplete (C++)
+
+`day-25-trie/trie.hpp` and `main.cpp`
+
+A prefix tree (trie): each edge is one character and each node marks
+whether a word ends there, so `insert`, `search`, and prefix checks
+all run in O(m) time for a word of length m, no matter how many words
+are stored. Autocomplete walks to the prefix node in O(m) and then
+collects words from that subtree only, in lexicographic order, so it
+never scans the whole dictionary; an optional limit caps the number
+of suggestions returned. `erase()` removes a word and prunes nodes
+that are left empty, but never deletes a node that is still a word
+ending or a prefix of another word. Children live in a fixed
+`std::array<std::unique_ptr<Node>, 26>`, so a lookup is a single
+index operation and memory is owned by the tree. Words are stored
+lowercase a-z, input is normalized case-insensitively, and empty or
+non-letter words are rejected. The demo in `main.cpp` verifies
+insert/search/size, duplicate and invalid-word rejection, prefix
+checks, lexicographic autocomplete with a limit, and erase including
+removing a word that is a prefix of other words.
+
+How to run:
+
+```
+g++ -std=c++17 -Wall -Wextra -O2 main.cpp -o trie_demo
+./trie_demo
+```
+
+Example:
+
+```
+Autocomplete results:
+  "car" -> car card care careful cart
+  "ca" -> car card care careful cart cat catch
+  "app" -> apple application apply
+  "z" ->
+All trie checks passed (8 words left in the trie).
+```
