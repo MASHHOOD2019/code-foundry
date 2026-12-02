@@ -469,3 +469,52 @@ Autocomplete results:
   "z" ->
 All trie checks passed (8 words left in the trie).
 ```
+
+## Day 26 - Link Checker (Python)
+
+`day-26-link-checker/linkcheck.py`
+
+Checks a list of URLs and reports which are alive, which redirect,
+and which are broken, so a docs site, README, or sitemap can be
+audited before a release. URLs come from the command line or a file
+(`--file urls.txt`, one per line, `#` comments allowed, a missing
+scheme defaults to `https://`). Checks run concurrently in a thread
+pool (`--workers`, default 10) and results print in the order the
+URLs were given.
+
+Each URL is checked with HEAD first so no page body is downloaded;
+servers that refuse HEAD (405/501) fall back to a GET that reads at
+most 1 KiB. Redirects are followed manually, one hop at a time, so
+the full chain is recorded and loops or chains longer than
+`--max-redirects` are reported instead of ending somewhere
+unexpected. Transient failures (timeouts, connection errors, 5xx)
+are retried with exponential backoff; 4xx responses are final,
+because retrying a 404 never makes it a 200. DNS, TLS, timeout,
+and redirect errors are reported as request errors with the reason
+attached. The exit code is 1 when any URL is broken, 0 otherwise,
+so it slots straight into CI, and `--json report.json` writes a
+machine-readable report. Stdlib only, no dependencies.
+
+How to run:
+
+```
+python3 linkcheck.py https://example.com https://example.com/missing
+python3 linkcheck.py --file urls.txt --workers 20 --json report.json
+```
+
+Example:
+
+```
+OK     200     519ms  https://example.com
+OK     200     696ms  https://httpbin.org/redirect/2  ->  https://httpbin.org/relative-redirect/1 -> https://httpbin.org/get
+FAIL   404     752ms  https://httpbin.org/status/404
+FAIL   500     773ms  https://httpbin.org/status/500
+ERROR ----     151ms  https://nonexistent.invalid  (RemoteDisconnected: Remote end closed connection without response)
+
+Summary: 5 checked in 2.0s, 2 OK, 1 client error, 1 server error, 1 request error.
+Broken: 3 URL(s):
+  - https://httpbin.org/status/404 (HTTP 404)
+  - https://httpbin.org/status/500 (HTTP 500)
+  - https://nonexistent.invalid (RemoteDisconnected: Remote end closed connection without response)
+Slowest: https://httpbin.org/status/500 (773ms)
+```
