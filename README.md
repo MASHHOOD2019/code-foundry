@@ -518,3 +518,74 @@ Broken: 3 URL(s):
   - https://nonexistent.invalid (RemoteDisconnected: Remote end closed connection without response)
 Slowest: https://httpbin.org/status/500 (773ms)
 ```
+
+## Day 27 - Huffman Coding (C++)
+
+`day-27-huffman-coding/huffman.hpp` and `main.cpp`
+
+Optimal prefix-free lossless compression, the algorithm behind ZIP,
+PNG, and gzip's DEFLATE stage: the tree gives the shortest bit codes
+to the most frequent bytes, so skewed data shrinks a lot. Building
+the tree is O(n + k log k) for n input bytes and k distinct symbols
+(one counting pass, then a min-heap merges the two rarest nodes until
+one root is left); encoding and decoding are both O(n). The code is
+prefix-free by construction, so decoding never needs a separator or
+lookahead, and the average code length is provably minimal among all
+prefix codes for the same frequencies, landing within 1 bit of the
+Shannon entropy. Codes pack into bytes most-significant-bit first, and
+the bit count is tracked so the last byte's padding is never decoded.
+Edge cases are handled: empty input, a single distinct byte (code
+"0", one bit each), and all 256 byte values; encoding a byte outside
+the code table throws instead of silently corrupting the output.
+
+How to run:
+
+```
+g++ -std=c++17 -Wall -Wextra -O2 main.cpp -o huffman_demo
+./huffman_demo
+```
+
+Example:
+
+```
+Round-trip check passed.
+
+Huffman codes for "this is an example of huffman coding in c plus plus":
+  ' ': 00
+  'a': 0101
+  'c': 10110
+  'd': 110000
+  'e': 10111
+  'f': 0110
+  'g': 110001
+  'h': 10100
+  'i': 1101
+  'l': 0111
+  'm': 10101
+  'n': 1110
+  'o': 0100
+  'p': 1000
+  's': 1111
+  't': 110010
+  'u': 1001
+  'x': 110011
+
+Original: 408 bits, encoded: 200 bits, saved: 51%
+Average code length: 3.92157 bits/symbol, entropy: 3.88823 bits/symbol
+Compression beats raw bytes check passed.
+Average length within 1 bit of entropy check passed.
+Prefix-free codes check passed.
+Frequent symbols get the shortest codes check passed.
+Skewed round-trip check passed.
+Skewed text "aaaaaaaaaabbbbbbbbcccccddddeeff": 248 bits -> 74 bits (70% saved)
+Skewed text saves over 60% check passed.
+Single-symbol round-trip check passed.
+Single symbol gets code "0" check passed.
+Single-symbol uses 1 bit each check passed.
+Empty build is empty check passed.
+Empty round-trip check passed.
+All 256 byte values round-trip check passed.
+Full 256-symbol alphabet check passed.
+Unknown byte rejected check passed.
+All Huffman coding checks passed.
+```
