@@ -589,3 +589,47 @@ Full 256-symbol alphabet check passed.
 Unknown byte rejected check passed.
 All Huffman coding checks passed.
 ```
+
+## Day 28 - .env Linter (Python)
+
+`day-28-env-linter/envlint.py`
+
+Lints `.env` files before they break a deploy: duplicate keys,
+invalid key names, bare lines with no `=`, unclosed quotes,
+empty values, unquoted values with spaces, lowercase keys,
+placeholder secrets (`changeme`, `TODO`, `your-api-key-here`),
+`${VAR}` references that resolve to nothing, and drift from a
+`.env.example` template (keys the template requires but the file
+is missing, and keys the file has that the template never heard
+of). Parsing follows the common dotenv rules: `export KEY=VALUE`
+is accepted, values may be unquoted, single-quoted (literal) or
+double-quoted (with `\n`, `\t`, `\"`, `\\`, `\$` escapes), and
+double-quoted values may span lines; a `#` preceded by whitespace
+starts a comment in unquoted values. The exit code is 1 when any
+error is found, 0 otherwise, and `--strict` also fails on
+warnings, so it slots straight into CI. `--json report.json`
+writes a machine-readable report. Stdlib only, no dependencies.
+
+How to run:
+
+```
+python3 envlint.py .env
+python3 envlint.py .env --example .env.example --strict
+python3 envlint.py app.env worker.env --json report.json
+```
+
+Example:
+
+```
+.env:2: warning: W002: unquoted value for 'APP_NAME' contains whitespace; quote it if the spaces are part of the value
+.env:3: error: E003: duplicate key 'APP_NAME'; first defined on line 2, the later value wins at load time
+.env:4: error: E002: invalid key name '1BAD'; keys must match [A-Za-z_][A-Za-z0-9_]*
+.env:6: warning: W001: empty value for 'EMPTY_KEY'
+.env:7: warning: W003: lowercase key 'lower_key'; convention is UPPER_SNAKE_CASE
+.env:8: warning: W005: 'API_KEY' still holds a placeholder value 'changeme'; fill in the real secret
+.env:9: warning: W004: 'CALLBACK_URL' references ${MISSING_HOST} which is not defined in this file, an earlier file, or the environment
+.env:10: error: E001: no '=' on this line: 'BARELINE'
+.env:11: warning: W007: single-quoted value for 'SINGLE' contains a literal \n or \t; escapes are not expanded in single quotes
+.env:12: error: E004: unclosed double quote for 'UNCLOSED'; value runs to end of file
+1 file(s) checked, 4 error(s), 7 warning(s).
+```
