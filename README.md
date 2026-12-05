@@ -633,3 +633,34 @@ Example:
 .env:12: error: E004: unclosed double quote for 'UNCLOSED'; value runs to end of file
 1 file(s) checked, 4 error(s), 7 warning(s).
 ```
+
+## Day 29 - Disjoint Set Union (C++)
+
+`day-29-disjoint-set/disjoint_set.hpp` and `main.cpp`
+
+A union-find data structure with path compression and union by
+rank: `find()` and `unite()` run in amortized O(alpha(n)) time,
+where alpha is the inverse Ackermann function, effectively
+constant for any realistic input. `unite()` returns false when
+the two elements are already in the same set, which doubles as
+cycle detection for graph edges. It also tracks component sizes
+and the live component count, and throws `std::out_of_range`
+on an invalid index. The demo in `main.cpp` verifies union/find
+behaviour, transitivity, self-unions, the bounds check, cycle
+detection, and Kruskal's minimum spanning tree: O(E log E),
+dominated by sorting the edges. On the 6-node sample graph the
+MST weight is 11, and a disconnected graph correctly reports
+that no spanning tree exists.
+
+How to run:
+
+```
+g++ -std=c++17 -Wall -Wextra -O2 main.cpp -o dsu_demo
+./dsu_demo
+```
+
+Example:
+
+```
+All Disjoint Set checks passed (union/find, cycle detection, Kruskal MST weight 11).
+```
