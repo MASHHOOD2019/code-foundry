@@ -664,3 +664,48 @@ Example:
 ```
 All Disjoint Set checks passed (union/find, cycle detection, Kruskal MST weight 11).
 ```
+
+## Day 30 - Checksum Manifest Tool (Python)
+
+`day-30-checksum/checksum.py`
+
+Creates a SHA-256 manifest of every file under a directory, then
+verifies the tree against it later, so a changed, missing, or
+unexpectedly new file is caught after a backup, a download, or a
+deploy. The manifest is plain `sha256sum` format, one line per
+file (`<hex digest><two spaces><relative/path>`), so GNU
+`sha256sum -c` works on it too. The algorithm is detected from
+the digest length on verify, so sha256, sha512, and md5 manifests
+all verify without extra flags. Files are hashed in parallel
+with a thread pool and read in 1 MiB chunks, so multi-gigabyte
+trees stay fast without loading anything whole into memory.
+`--exclude` skips patterns (for example `*.log` or `.git/*`),
+symlinks are skipped unless `--follow-symlinks` is given, and
+the manifest never hashes itself. Verify reports each file as
+OK, FAILED, MISSING, or NEW, and exits 0 only when everything
+matches (1 for a mismatch, 2 for bad usage or an unreadable
+manifest). Stdlib only, no dependencies.
+
+How to run:
+
+```
+python3 checksum.py create ~/project -o checksums.sha256
+python3 checksum.py create ~/project -o checksums.sha256 --exclude '*.log'
+python3 checksum.py verify -m checksums.sha256 --root ~/project
+python3 checksum.py verify -m checksums.sha256 --root ~/project --quiet
+```
+
+Example:
+
+```
+$ python3 checksum.py create project -o manifest.sha256 --exclude '*.log'
+wrote 4 entries (5242931 bytes, sha256) to manifest.sha256
+skipped 1 symlink(s)/special file(s)
+
+$ python3 checksum.py verify -m manifest.sha256 --root project
+OK       big.dat
+OK       docs/blob.bin
+OK       readme.txt
+OK       src/app.py
+4 checked, 4 hashed: 4 OK, 0 failed, 0 missing, 0 new
+```
