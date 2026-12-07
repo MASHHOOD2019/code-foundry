@@ -709,3 +709,40 @@ OK       readme.txt
 OK       src/app.py
 4 checked, 4 hashed: 4 OK, 0 failed, 0 missing, 0 new
 ```
+
+## Day 31 - Bloom Filter (C++)
+
+`day-31-bloom-filter/bloom_filter.hpp` and `main.cpp`
+
+A space-efficient probabilistic set: membership is O(k) time and
+O(m) bits, with zero false negatives and a tunable false-positive
+rate. The filter sizes itself from the expected element count and
+the target rate, m = -(n ln p) / (ln 2)^2 bits and k = (m / n) ln 2
+hash functions, and derives all k positions from two independent
+64-bit hashes (FNV-1a plus a splitmix64 finalizer) with the
+Kirsch-Mitzenmacher double-hashing scheme, so k positions cost
+only two hash evaluations. It also reports its fill ratio, the
+theoretical false-positive rate at the current fill, and an
+estimated element count from the number of set bits. Invalid
+construction (zero expected items, or a rate outside (0, 1)) is
+rejected. The demo verifies the optimal sizing (9586 bits, 7
+hashes for 1000 items at p=0.01), checks 1000 inserted keys with
+no false negatives, and measures a real false-positive rate of
+exactly 1.00% over 10000 unseen keys.
+
+How to run:
+
+```
+g++ -std=c++17 -Wall -Wextra -O2 main.cpp -o bloom_demo
+./bloom_demo
+```
+
+Example:
+
+```
+filter: 9586 bits, 7 hash functions for 1000 items at p=0.01
+measured false-positive rate: 0.01 (100/10000 probes)
+theoretical rate at this fill: 0.0100345
+estimated element count: 1006.69
+All Bloom filter checks passed.
+```
