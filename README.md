@@ -746,3 +746,37 @@ theoretical rate at this fill: 0.0100345
 estimated element count: 1006.69
 All Bloom filter checks passed.
 ```
+
+## Day 32 - File Watcher (Python)
+
+`day-32-file-watcher/watchrun.py`
+
+An `entr`-style watcher: poll files and directories and run a
+command whenever something is created, modified, or deleted.
+Re-run tests on save, rebuild a site when sources change, or
+restart a dev server. Changes are detected by file size plus a
+SHA-256 content hash, so a bare `touch` (new mtime, same content)
+never triggers a run, and rapid bursts of saves collapse into
+one run after the debounce window goes quiet. Directories are
+watched recursively; `.git`, `__pycache__`, `.venv` and
+`node_modules` are skipped by default, with extra fnmatch
+patterns via `--exclude`. Supports `--once`, `--clear`,
+`--quiet`, and `--timeout`. Stdlib only, no dependencies.
+
+How to run:
+
+```
+python3 watchrun.py src tests -- python -m pytest -q
+python3 watchrun.py src --debounce 1.0 -- npm run build
+python3 watchrun.py main.py --once -- echo changed
+```
+
+Example:
+
+```
+watching 1 file(s) in /tmp/demo/src (poll 0.2s, debounce 0.3s)
+press Ctrl-C to stop
+[04:44:27] change:  modified  /tmp/demo/src/app.py
+[04:44:27] running: sh -c 'echo RAN >> runs.txt'
+[04:44:27] command exited 0
+```
