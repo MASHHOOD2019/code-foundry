@@ -780,3 +780,44 @@ press Ctrl-C to stop
 [04:44:27] running: sh -c 'echo RAN >> runs.txt'
 [04:44:27] command exited 0
 ```
+
+## Day 33 - Consistent Hashing (C++)
+
+`day-33-consistent-hashing/consistent_hash.hpp` and `main.cpp`
+
+The routing scheme behind Dynamo, Cassandra, and memcached
+client libraries: nodes and keys are hashed onto the same
+64-bit ring, and a key belongs to the first node clockwise
+from its hash. Adding or removing one node out of N remaps
+only about 1/N of the keys, instead of nearly all of them the
+way `hash(key) % N` does. Each physical node owns 150 virtual
+nodes scattered around the ring, which smooths the load
+distribution, and a weight lets a bigger machine take a
+proportionally bigger share. Hashing is FNV-1a finished with
+the splitmix64 finalizer, so similar vnode names scatter
+evenly instead of clustering. Lookup is O(log V) in the total
+vnode count, and `get_nodes` walks clockwise to place replicas
+on distinct physical nodes. The demo routes 30000 keys over
+three nodes (30.0% / 37.2% / 32.8%), shows a fourth node
+joining remaps just 27.1% of keys with every moved key landing
+on the new node, a node leaving moves only its own keys, and
+a weight-2 node takes 64.4% against a weight-1 node's share.
+
+How to run:
+
+```
+g++ -std=c++17 -Wall -Wextra -O2 main.cpp -o hash_ring_demo
+./hash_ring_demo
+```
+
+Example:
+
+```
+node-a holds 30.0333% of keys
+node-b holds 37.1933% of keys
+node-c holds 32.7733% of keys
+node-d joined: 27.14% of keys remapped
+node-b left: its 7810 keys moved, all others stayed
+weight-2 node holds 64.3933% of keys
+All consistent hashing checks passed.
+```
