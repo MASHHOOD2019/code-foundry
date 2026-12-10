@@ -821,3 +821,58 @@ node-b left: its 7810 keys moved, all others stayed
 weight-2 node holds 64.3933% of keys
 All consistent hashing checks passed.
 ```
+
+## Day 34 - CSV Profiler (Python)
+
+`day-34-csv-profiler/csvprofile.py`
+
+Profiles a CSV or TSV file before you trust it: row and column
+counts, ragged rows (wrong number of fields) and exact duplicate
+rows, then for every column the inferred type (integer, float,
+boolean, date, or string), null count and percentage, distinct
+count, most common values, and the stats that fit the type:
+min/max/mean/median/stdev for numbers, min/max for dates, length
+range for strings. The delimiter is sniffed unless `--delimiter`
+is given, common null spellings (`NA`, `N/A`, `null`, `none`,
+`nan`, empty) count as missing, and a column only earns a type
+when every non-null value parses as that type, so one stray
+`unknown` in a numeric column downgrades it to string instead of
+being silently dropped. `--columns` profiles a subset,
+`--no-header` treats the first row as data, `--top` caps the
+most-common list, and `--json` writes a machine-readable report.
+Stdlib only, no dependencies.
+
+How to run:
+
+```
+python3 csvprofile.py data.csv
+python3 csvprofile.py data.tsv --top 3
+python3 csvprofile.py export.csv --columns id,amount,created_at
+python3 csvprofile.py raw.csv --no-header --json report.json
+```
+
+Example:
+
+```
+/tmp/csvtest/orders.csv: 6 row(s), 6 column(s), delimiter ','
+ragged rows: 1, duplicate rows: 1
+
+id (integer)
+  nulls: 0 (0.0%), distinct: 5
+  min 1, max 5, mean 2.8333, median 2.5, stdev 1.3437
+  top: 2 x2, 1 x1
+
+amount (float)
+  nulls: 1 (16.7%), distinct: 3
+  min 850.0, max 2400.75, mean 1300.35, median 1200.5, stdev 572.0927
+  top: 1200.50 x2, 850.00 x2
+
+paid (boolean)
+  nulls: 0 (0.0%), distinct: 2
+  top: true x4, false x2
+
+created_at (date)
+  nulls: 0 (0.0%), distinct: 5
+  range: 2026-11-01 .. 2026-11-09
+  top: 2026-11-03 x2, 2026-11-01 x1
+```
