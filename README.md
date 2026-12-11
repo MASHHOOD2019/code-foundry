@@ -876,3 +876,36 @@ created_at (date)
   range: 2026-11-01 .. 2026-11-09
   top: 2026-11-03 x2, 2026-11-01 x1
 ```
+
+## Day 35 - Lazy Segment Tree (C++)
+
+`day-35-segment-tree/segment_tree.hpp` and `main.cpp`
+
+Range add and range sum over an array in O(log n) each, the structure
+behind range aggregates in databases, time-series engines, and game
+leaderboards. Each node stores the sum of its interval, and a lazy
+tag records a pending range add, so an update touches only O(log n)
+nodes instead of rewriting every element; a query or update that
+only partly overlaps a node pushes the tag down first. The tree is
+built in O(n), stores sums and tags in flat arrays, and rejects
+out-of-bounds or reversed ranges with `std::out_of_range` instead of
+silently clipping them. The demo covers the edge cases (empty tree,
+single element, full-range updates that only tag the root), a
+hand-worked example, a 100000-operation randomized differential test
+against a naive array, and a leaderboard workload: 100000 players,
+20000 range bonuses, total 3340532825, exact.
+
+How to run:
+
+```
+g++ -std=c++17 -Wall -Wextra -O2 main.cpp -o segtree_demo
+./segtree_demo
+```
+
+Example:
+
+```
+fuzz: 33334 range adds, 66666 range sums, all matched the naive array
+leaderboard total after 20000 bonuses: 3340532825
+All segment tree checks passed.
+```
