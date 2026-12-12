@@ -5,8 +5,8 @@ Author: Mashhood Ali
 
 Days 1-13 live in two sister repos: the odd days (1, 3, 5, 7, 9,
 11, 13) in cpp-foundry and the even days (2, 4, 6, 8, 10, 12) in
-py-foundry. This repo continues the streak from Day 14 to Day 35:
-22 programs, alternating Python command-line tools and C++
+py-foundry. This repo continues the streak from Day 14 to Day 36:
+23 programs, alternating Python command-line tools and C++
 data structures and systems pieces. Every program does one job,
 runs from the terminal, and prints its result in plain text.
 Nothing here is a web app, a GUI, or a service. The Python tools
@@ -96,6 +96,7 @@ finding still needs a human to look at it.
 | 30 | Checksum manifest | Creates a SHA-256 manifest of a directory tree in plain `sha256sum` format, then verifies it later (OK / FAILED / MISSING / NEW) | `python3 checksum.py create ~/project -o checksums.sha256` |
 | 32 | File watcher | Runs a command whenever watched files change; size plus SHA-256 detection, so a bare `touch` never triggers a run; bursts collapse into one run after the debounce window | `python3 watchrun.py src -- python -m pytest -q` |
 | 34 | CSV profiler | Profiles a CSV/TSV before you trust it: row and column counts, ragged and duplicate rows, per-column type, nulls, distinct values, most common values, numeric stats | `python3 csvprofile.py data.csv` |
+| 36 | JSON diff | Structural diff of two JSON files by value, not text: added/removed/changed with `$.a.b[0]` paths, `--ignore` for volatile keys, `--tolerance` for float wobble, `--unordered` compares arrays as multisets, duplicate keys warned about; exit 1 when they differ | `python3 jsondiff.py old.json new.json` |
 
 ### C++ data structures and systems
 
@@ -185,7 +186,7 @@ No build system, no dependencies to install, no package manager
 step. Clone the repo, go into one day's folder, and run that
 program. Each folder is self-contained.
 
-Python (any day 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34):
+Python (any day 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36):
 
 ```
 cd day-18-disk-usage
