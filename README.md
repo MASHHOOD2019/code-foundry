@@ -5,8 +5,8 @@ Author: Mashhood Ali
 
 Days 1-13 live in two sister repos: the odd days (1, 3, 5, 7, 9,
 11, 13) in cpp-foundry and the even days (2, 4, 6, 8, 10, 12) in
-py-foundry. This repo continues the streak from Day 14 to Day 38:
-25 programs, alternating Python command-line tools and C++
+py-foundry. This repo continues the streak from Day 14 to Day 39:
+26 programs, alternating Python command-line tools and C++
 data structures and systems pieces. Every program does one job,
 runs from the terminal, and prints its result in plain text.
 Nothing here is a web app, a GUI, or a service. The Python tools
@@ -56,8 +56,8 @@ read real folders, logs, CSV files and URLs, and they write real
 output files (reports, manifests, undo logs). The C++ programs are
 real implementations, not sketches: the LRU cache, rate limiter,
 thread pool, memory pool, blocking queue, trie, Huffman codec,
-disjoint set, Bloom filter, consistent hash ring, segment tree
-and Dijkstra router
+disjoint set, Bloom filter, consistent hash ring, segment tree,
+Dijkstra router and Aho-Corasick matcher
 each have a demo in `main.cpp` that checks its behaviour with
 assertions and prints which checks passed. The complexity claims
 (O(1) cache lookups, O(log n) range updates, O(m) trie lookup for
@@ -116,6 +116,7 @@ finding still needs a human to look at it.
 | 33 | Consistent hashing | Keys and nodes hashed onto the same 64-bit ring; a key belongs to the first node clockwise from its hash; adding or removing one node out of N remaps about 1/N of the keys; 150 virtual nodes per physical node smooth the load; a weight lets a bigger machine take a bigger share; `get_nodes` places replicas on distinct physical nodes | `g++ -std=c++17 -Wall -Wextra -O2 main.cpp -o hash_ring_demo && ./hash_ring_demo` |
 | 35 | Lazy segment tree | Range add and range sum in O(log n) each; each node stores its interval sum and a lazy tag for a pending range add, so an update touches O(log n) nodes; out-of-bounds or reversed ranges throw `std::out_of_range` instead of being silently clipped; demo checks a 100,000-operation randomized differential test against a naive array | `g++ -std=c++17 -Wall -Wextra -O2 main.cpp -o segtree_demo && ./segtree_demo` |
 | 37 | Dijkstra shortest paths | Weighted-graph routing with a binary heap and lazy deletion: O((V + E) log V) from one source, path reconstruction, early stop once the target settles, unreachable targets return `std::nullopt`, negative weights rejected at insertion; demo checks a 200x200 grid route and 200 random graphs against Bellman-Ford | `g++ -std=c++17 -Wall -Wextra -O2 main.cpp -o dijkstra_demo && ./dijkstra_demo` |
+| 39 | Aho-Corasick multi-pattern search | Finds every occurrence of many patterns in one scan of the text: O(total pattern length) to build the trie-plus-failure-link automaton, O(n + z) to search n characters and report z matches, so adding patterns does not slow the scan; overlapping matches and patterns that are suffixes of other patterns are reported (longest first at the same end position); duplicate patterns keep separate ids; empty patterns rejected; demo checks the classic he/she/his/hers example and 300 randomized rounds against naive per-pattern search | `g++ -std=c++17 -Wall -Wextra -O2 main.cpp -o aho_corasick_demo && ./aho_corasick_demo` |
 
 ## How it works
 
@@ -196,7 +197,7 @@ cd day-18-disk-usage
 python3 diskusage.py ~/Downloads --top 10
 ```
 
-C++ (any day 15, 17, 19, 21, 23, 25, 27, 29, 31, 33, 35, 37):
+C++ (any day 15, 17, 19, 21, 23, 25, 27, 29, 31, 33, 35, 37, 39):
 
 ```
 cd day-15-lru-cache
