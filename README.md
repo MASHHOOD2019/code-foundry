@@ -5,8 +5,8 @@ Author: Mashhood Ali
 
 Days 1-13 live in two sister repos: the odd days (1, 3, 5, 7, 9,
 11, 13) in cpp-foundry and the even days (2, 4, 6, 8, 10, 12) in
-py-foundry. This repo continues the streak from Day 14 to Day 43:
-30 programs, alternating Python command-line tools and C++
+py-foundry. This repo continues the streak from Day 14 to Day 44:
+31 programs, alternating Python command-line tools and C++
 data structures and systems pieces. Every program does one job,
 runs from the terminal, and prints its result in plain text.
 Nothing here is a web app, a GUI, or a service. The Python tools
@@ -102,6 +102,7 @@ finding still needs a human to look at it.
 | 38 | Cron next-run calculator | Parses a 5-field cron expression (lists, ranges, steps, JAN/MON names, Sunday as 0 or 7, @daily-style aliases), explains each field, and lists the next run times; day-of-month/day-of-week OR rule handled the way real cron does it; impossible dates like 31 February error out instead of looping | `python3 cronnext.py "*/15 9-17 * * MON-FRI" --count 3` |
 | 40 | Archive inspector | Reads a zip or tar (.tar/.tar.gz/.tar.bz2/.tar.xz, detected from content, not extension) directory without extracting anything: entry counts, uncompressed size, expansion ratio, largest files, and a SAFE/UNSAFE verdict flagging `..` traversal and absolute or drive-letter paths, symlink/hardlink targets that escape the archive root, duplicate entries that would overwrite on extract, encrypted zip entries, and zip-bomb expansion over 100x on entries above 10 MB; `--json` for scripts; exit 1 when unsafe | `python3 archivecheck.py release.zip` |
 | 42 | Batch renamer | Regex batch rename with backreferences, a `{n:03d}` counter and `{stem}`/`{ext}`/`{name}` placeholders; dry run by default, `--apply` to rename; the whole batch is planned and refused on duplicate targets, targets that already exist, or names that escape the folder; renames run in two phases through temporary names so swaps and chains cannot clobber files; `--undo` reverses the last batch from its JSON log; `--ext`, `--recursive`, `--json`, `--self-test` | `python3 renamer.py ~/Photos --find 'IMG_(\d+)' --replace 'trip-{n:03d}{ext}'` |
+| 44 | Markdown link checker | Checks local links, images and `#anchors` in Markdown files, fully offline: target files must exist and anchors must match a heading under GitHub's slug rules (repeated headings get `-1`, `-2` suffixes); inline and reference-style links understood, links in fenced code and inline code ignored, external URLs skipped on purpose so it is deterministic in CI; `--json`, `--self-test`; exit 1 when any link is broken | `python3 mdlinks.py docs/` |
 
 ### C++ data structures and systems
 
@@ -196,7 +197,7 @@ No build system, no dependencies to install, no package manager
 step. Clone the repo, go into one day's folder, and run that
 program. Each folder is self-contained.
 
-Python (any day 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40, 42):
+Python (any day 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40, 42, 44):
 
 ```
 cd day-18-disk-usage
