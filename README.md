@@ -5,8 +5,8 @@ Author: Mashhood Ali
 
 Days 1-13 live in two sister repos: the odd days (1, 3, 5, 7, 9,
 11, 13) in cpp-foundry and the even days (2, 4, 6, 8, 10, 12) in
-py-foundry. This repo continues the streak from Day 14 to Day 44:
-31 programs, alternating Python command-line tools and C++
+py-foundry. This repo continues the streak from Day 14 to Day 45:
+32 programs, alternating Python command-line tools and C++
 data structures and systems pieces. Every program does one job,
 runs from the terminal, and prints its result in plain text.
 Nothing here is a web app, a GUI, or a service. The Python tools
@@ -57,8 +57,8 @@ output files (reports, manifests, undo logs). The C++ programs are
 real implementations, not sketches: the LRU cache, rate limiter,
 thread pool, memory pool, blocking queue, trie, Huffman codec,
 disjoint set, Bloom filter, consistent hash ring, segment tree,
-Dijkstra router, Aho-Corasick matcher, Fenwick tree and
-timer wheel
+Dijkstra router, Aho-Corasick matcher, Fenwick tree, timer wheel and
+skip list
 each have a demo in `main.cpp` that checks its behaviour with
 assertions and prints which checks passed. The complexity claims
 (O(1) cache lookups, O(log n) range updates, O(m) trie lookup for
@@ -123,6 +123,7 @@ finding still needs a human to look at it.
 | 39 | Aho-Corasick multi-pattern search | Finds every occurrence of many patterns in one scan of the text: O(total pattern length) to build the trie-plus-failure-link automaton, O(n + z) to search n characters and report z matches, so adding patterns does not slow the scan; overlapping matches and patterns that are suffixes of other patterns are reported (longest first at the same end position); duplicate patterns keep separate ids; empty patterns rejected; demo checks the classic he/she/his/hers example and 300 randomized rounds against naive per-pattern search | `g++ -std=c++17 -Wall -Wextra -O2 main.cpp -o aho_corasick_demo && ./aho_corasick_demo` |
 | 41 | Fenwick tree (binary indexed tree) | Prefix sums and point updates both in O(log n), where a plain array makes one of them O(n); O(n) build from a vector; `find_kth` finds the bucket holding the k-th unit of mass by binary lifting (order statistics on a frequency table) and refuses to run while any element is negative; out-of-range access throws; demo checks 50,000 randomized operations and 2,000 `find_kth` lookups against a naive array | `g++ -std=c++17 -Wall -Wextra -O2 main.cpp -o fenwick_demo && ./fenwick_demo` |
 | 43 | Hashed timer wheel | Schedules timeouts in O(1) and cancels them in O(1), where a priority queue pays O(log n) for both; a ring of buckets keyed by `deadline % wheel_size`, time moves only when `advance()` is called, stored deadlines make wraparound past one full turn exact with no round counter; same-deadline timers fire FIFO, zero-delay timers fire on the next `advance()`, callbacks may schedule and cancel (including same-tick timers not yet fired); not thread-safe by design, it belongs to one event-loop thread; demo checks 20,000 randomized timers with random cancels on a 64-bucket wheel against naive (deadline, schedule-order) sorting | `g++ -std=c++17 -Wall -Wextra -O2 main.cpp -o timer_wheel_demo && ./timer_wheel_demo` |
+| 45 | Skip list ordered map | Layered linked lists with random express lanes (promotion probability 1/4, the Redis sorted-set / LevelDB memtable structure): expected O(log n) find, insert, erase and `lower_bound` with no rebalancing rotations, O(n) ordered iteration, about 1.33 pointers per key; heights from a caller-seeded xorshift64* PRNG so tests reproduce; demo checks 50,000 randomized mixed operations against `std::map` and prints the level populations | `g++ -std=c++17 -Wall -Wextra -O2 main.cpp -o skip_list_demo && ./skip_list_demo` |
 
 ## How it works
 
@@ -204,7 +205,7 @@ cd day-18-disk-usage
 python3 diskusage.py ~/Downloads --top 10
 ```
 
-C++ (any day 15, 17, 19, 21, 23, 25, 27, 29, 31, 33, 35, 37, 39, 41, 43):
+C++ (any day 15, 17, 19, 21, 23, 25, 27, 29, 31, 33, 35, 37, 39, 41, 43, 45):
 
 ```
 cd day-15-lru-cache
